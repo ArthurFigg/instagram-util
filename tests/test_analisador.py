@@ -70,3 +70,8 @@ def test_agy_roda_na_pasta_do_video_e_nao_na_do_projeto(tmp_path, monkeypatch):
     monkeypatch.setattr(shutil, "which", lambda nome: "agy")
     analisar_video(tmp_path / "video.mp4")
     assert chamadas[0]["cwd"] == tmp_path
+
+
+def test_chaves_soltas_antes_do_json_nao_atrapalham():
+    texto = f"veja {{nota}} e [fim]: {_JSON_UM_PROJETO} pronto"
+    assert interpretar_resposta(texto)[0].nome == "laya"

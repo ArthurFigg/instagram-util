@@ -1,8 +1,8 @@
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
 from gemini import ErroGemini, executar_agy
+from gemini.saida_ia import extrair_objeto
 from reels.excecoes import ErroAnalise
 
 _LIMITE_SEGUNDOS = 300
@@ -33,11 +33,11 @@ class ProjetoCitado:
 
 def interpretar_resposta(texto: str) -> list[ProjetoCitado]:
     """Lê o JSON da resposta do Gemini, tolerando texto ou cercas ``` em volta."""
-    inicio, fim = texto.find("{"), texto.rfind("}")
-    if inicio == -1 or fim == -1:
-        raise ErroAnalise("A resposta do Gemini não trouxe JSON.")
     try:
-        dados = json.loads(texto[inicio : fim + 1])
+        dados = extrair_objeto(texto, campos=("projetos",))
+    except ValueError as erro:
+        raise ErroAnalise("A resposta do Gemini não trouxe JSON.") from erro
+    try:
         return [
             ProjetoCitado(
                 nome=item["nome"],
@@ -47,7 +47,7 @@ def interpretar_resposta(texto: str) -> list[ProjetoCitado]:
             )
             for item in dados["projetos"]
         ]
-    except (json.JSONDecodeError, KeyError, TypeError) as erro:
+    except (KeyError, TypeError) as erro:
         raise ErroAnalise("O JSON do Gemini veio fora do formato.") from erro
 
 
