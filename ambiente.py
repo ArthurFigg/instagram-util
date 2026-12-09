@@ -49,6 +49,15 @@ def _checar_configuracao(configuracoes: Configuracoes) -> list[Problema]:
         problemas.append(
             Problema(False, f"A pasta do Obsidian não existe: {pasta}. Sem notas.")
         )
+    pasta_artigos = configuracoes.obsidian_pasta_artigos
+    if pasta_artigos is not None and not pasta_artigos.is_dir():
+        problemas.append(
+            Problema(
+                False,
+                f"A pasta de artigos do Obsidian não existe: {pasta_artigos}. "
+                "Os artigos vão pelo Telegram.",
+            )
+        )
     if not configuracoes.github_token:
         problemas.append(
             Problema(

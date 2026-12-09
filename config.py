@@ -23,3 +23,7 @@ class Configuracoes(BaseSettings):
     obsidian_links_rodape: list[str] = []
     # Opcional: propriedade "status" gravada em toda nota nova (ex.: "novo").
     obsidian_status_inicial: str | None = None
+    # Pasta das notas de artigos do Substack; vazio = manda o .md pelo Telegram.
+    obsidian_pasta_artigos: Path | None = None
+    # Perfil do navegador só do bot: guarda o login do Substack (é um segredo).
+    pasta_perfil_navegador: Path = Path(__file__).with_name(".perfil_navegador")

@@ -12,5 +12,8 @@ wheels/
 # Segredos
 .env
 
+# Perfil do navegador do bot: guarda o login do Substack
+.perfil_navegador/
+
 # Log do bot
 bot.log

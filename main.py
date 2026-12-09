@@ -6,9 +6,14 @@ import requests
 from pydantic import ValidationError
 
 from ambiente import verificar_ambiente
-from canal_telegram import ClienteTelegram, extrair_link_instagram
+from canal_telegram import (
+    ClienteTelegram,
+    extrair_link_instagram,
+    extrair_link_substack,
+)
 from config import Configuracoes
 from fluxo import processar_link
+from fluxo_artigos import processar_artigo
 from github import ClienteGithub
 
 # Grava em arquivo também: erro que só aparece no terminal se perde ao fechá-lo.
@@ -46,15 +51,23 @@ def tratar_mensagem(
         registro.warning("Mensagem ignorada de usuário não autorizado: %s", id_usuario)
         return
 
-    link = extrair_link_instagram(mensagem.get("text", ""))
-    if link is None:
-        telegram.enviar_mensagem(id_conversa, "Não achei link de reel nessa mensagem.")
+    texto = mensagem.get("text", "")
+    link_reel = extrair_link_instagram(texto)
+    link_artigo = extrair_link_substack(texto)
+    if link_reel is None and link_artigo is None:
+        telegram.enviar_mensagem(
+            id_conversa, "Não achei link de reel nem de artigo do Substack."
+        )
         return
 
+    link = link_reel or link_artigo
     try:
-        processar_link(telegram, github, configuracoes, id_conversa, link)
+        if link_reel:
+            processar_link(telegram, github, configuracoes, id_conversa, link_reel)
+        elif link_artigo:
+            processar_artigo(telegram, configuracoes, id_conversa, link_artigo)
     except Exception as erro:  # noqa: BLE001
-        # Um erro inesperado num reel não pode derrubar o bot nem calar a resposta.
+        # Um erro inesperado num link não pode derrubar o bot nem calar a resposta.
         registro.exception("Erro inesperado ao processar %s", link)
         telegram.enviar_mensagem(
             id_conversa, f"Erro inesperado ({type(erro).__name__}). Veja o bot.log."
